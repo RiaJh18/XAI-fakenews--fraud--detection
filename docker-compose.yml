@@ -1,0 +1,31 @@
+# docker compose up --build   (train first so ./models contains news.joblib and fraud.joblib)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: xai
+      POSTGRES_PASSWORD: xai
+      POSTGRES_DB: xai
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xai"]
+      interval: 5s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg2://xai:xai@db:5432/xai
+    volumes: ["./models:/app/models", "./data:/app/data"]
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+  dashboard:
+    build: .
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    environment:
+      API_URL: http://api:8000
+    volumes: ["./models:/app/models"]
+    ports: ["8501:8501"]
+    depends_on: [api]
+volumes:
+  pgdata:

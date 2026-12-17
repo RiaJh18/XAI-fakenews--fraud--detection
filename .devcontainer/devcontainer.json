@@ -1,0 +1,11 @@
+{
+  "name": "xai-fakenews-fraud",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "postCreateCommand": "pip install -r requirements.txt",
+  "forwardPorts": [8000, 8501],
+  "portsAttributes": {
+    "8000": {"label": "API (FastAPI docs at /docs)"},
+    "8501": {"label": "Dashboard (Streamlit)", "onAutoForward": "openBrowser"}
+  },
+  "customizations": {"vscode": {"extensions": ["ms-python.python"]}}
+}
